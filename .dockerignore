@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vscode
+data/
+php/
+public/uploads/*
+!public/uploads/.gitkeep
+start-server.bat
+*.md
+*.log

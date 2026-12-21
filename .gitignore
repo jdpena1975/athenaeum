@@ -1,0 +1,32 @@
+# Live databases & backups (recreated on first run)
+data/database.sqlite*
+data/db.config.php
+data/db.config.backup.*
+data/install.lock
+data/backups/
+archive-map/archive_inventory.db*
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.mhmma_backup
+
+# Uploaded user files
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Local runtime / dependencies
+php/
+vendor/
+node_modules/
+
+# OS & IDE files
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+*.swp
+*.swo
+*.tmp
+*.log
+__pycache__/

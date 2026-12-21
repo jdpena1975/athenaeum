@@ -1,0 +1,11 @@
+services:
+  athenaeum-unified:
+    build: .
+    container_name: athenaeum-unified-portal
+    ports:
+      - "8001:80"
+    volumes:
+      - ./data:/var/www/html/data
+      - ./archive-map:/var/www/html/archive-map
+      - ./public/uploads:/var/www/html/public/uploads
+    restart: unless-stopped

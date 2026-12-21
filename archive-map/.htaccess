@@ -1,0 +1,10 @@
+Options -Indexes
+
+# Block direct access to SQLite files if they are placed in web root.
+<FilesMatch "\.(db|sqlite|sqlite3)$">
+  Require all denied
+</FilesMatch>
+
+# Block direct access to internal PHP library files.
+RewriteEngine On
+RewriteRule ^lib/ - [F,L]
