@@ -4,7 +4,8 @@
             <p class="font-bold">No closures or staff events yet.</p>
             <p class="text-sm">Add dates above to close the archives or note internal events.</p>
         </div>
-    <?php else        <div class="overflow-x-auto w-full">
+    <?php else: ?>
+        <div class="overflow-x-auto w-full">
         <table class="table table-zebra border min-w-[600px]">
             <thead>
                 <tr>
