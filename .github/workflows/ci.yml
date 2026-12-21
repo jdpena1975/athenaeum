@@ -25,6 +25,8 @@ jobs:
       - name: SQLite schema & Archive Map FTS5 smoke test
         run: |
           mkdir -p data archive-map public/uploads
+          # The browser installer opens the SQLite file before initializing its schema.
+          touch data/database.sqlite
           cat << 'EOF' > data/db.config.php
           <?php
           return ['driver' => 'sqlite', 'path' => __DIR__ . '/database.sqlite'];

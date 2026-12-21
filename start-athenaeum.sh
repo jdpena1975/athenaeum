@@ -24,7 +24,7 @@ if ! command -v php >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! php -m | grep -qi '^pdo_sqlite$'; then
+if ! php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);'; then
     echo "Error: PHP extension 'pdo_sqlite' is not enabled."
     exit 1
 fi

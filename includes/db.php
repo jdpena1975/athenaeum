@@ -299,7 +299,6 @@ $db_dir  = dirname($db_file);
 if (!is_dir($db_dir)) {
     mkdir($db_dir, 0755, true);
 }
-$is_first_run = !file_exists($db_file);
 
 try {
     $pdo = new PDO("sqlite:" . $db_file);
@@ -307,6 +306,10 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec("PRAGMA journal_mode=WAL");
     $pdo->exec("PRAGMA foreign_keys=ON");
+
+    // Opening or testing an SQLite connection can create the file before
+    // installation. Only a database with no application schema is new.
+    $is_first_run = (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type IN ('table','view','trigger') AND name NOT LIKE 'sqlite_%'")->fetchColumn() === 0;
 
     if ($is_first_run) {
         $pdo->exec("

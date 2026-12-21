@@ -6,7 +6,7 @@
 
 ## Why Athenaeum Exists
 
-Athenaeum started when my wife worked in a museum archive whose entire stack map lived in a 700-page Word document. Enterprise archival suites like ArchivesSpace and CollectiveAccess are far heavier than a small reading room can realistically maintain, so I built a portable, single-container tool around how a real archive desk actually operates. She moved on to a new role before we rolled it out there, so I'm releasing Athenaeum as open source in the hope that other small museums, historical societies, and archives can put it to work.
+Athenaeum started when my wife worked in a museum archive whose entire stack map lived in a nearly 800-page Word document. Enterprise archival suites like ArchivesSpace and CollectiveAccess are far heavier than a small reading room can realistically maintain, so I built a portable, single-container tool around how a real archive desk actually operates. I'm releasing Athenaeum as open source so other small museums, historical societies, and archives can put it to work.
 
 ![Admin Dashboard](./docs/screenshots/05_admin_dashboard.png)
 
@@ -20,7 +20,7 @@ Athenaeum started when my wife worked in a museum archive whose entire stack map
 - **Accession & Finding Aid Managers:** Track acquisitions from intake (`unprocessed` → `processed`) with one-click handoff to shelve items in the Archive Map or create DACS-compliant Finding Aids.
 - **Portable Configuration:** Institutional branding (name, logo, address, phone, email, hero image), **Internal-Use-Only** mode, multi-table/multi-room session capacity, booking guardrails (lead time, max advance window, max items, max open requests, cancellation cutoff), SMTP/PHP mail with **Send Test Email**, per-event notification toggles, and an optional SQLite → MySQL/PostgreSQL migration wizard.
 
-See the full illustrated guide in **[docs/USER_MANUAL.md](./docs/USER_MANUAL.md)**.
+Read the manual in **[docs/USER_MANUAL.md](./docs/USER_MANUAL.md)**.
 
 ![Archive Map Manager](./docs/screenshots/09_archive_map_manager.png)
 
@@ -32,7 +32,8 @@ See the full illustrated guide in **[docs/USER_MANUAL.md](./docs/USER_MANUAL.md)
 | :--- | :--- | :--- |
 | **Docker** *(recommended)* | VPS, campus servers, NAS, zero PHP setup | `docker compose up -d --build` |
 | **Standard Linux** | Ubuntu/Debian VMs, Apache/Nginx, shared hosting | **[docs/INSTALL_LINUX.md](./docs/INSTALL_LINUX.md)** or `sudo bash scripts/install-ubuntu.sh` |
-| **Portable Local (Windows / macOS)** | Quick offline evaluation or single-desk archive | Windows: `start-server.bat` · macOS/Linux: `./start-athenaeum.sh` *(auto-uses [FrankenPHP](https://frankenphp.dev/) if installed)* |
+| **Local Windows** | Single-desk archive or evaluation | [Windows installation guide](docs/INSTALL_WINDOWS.md) |
+| **Local macOS** | Single-desk archive or evaluation | [macOS installation guide](docs/INSTALL_MACOS.md) |
 
 ---
 
