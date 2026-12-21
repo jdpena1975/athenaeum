@@ -3,7 +3,8 @@ define('APP_ROOT', dirname(__DIR__));
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
-require_once APP_ROOT . '/includes/db.php';
+require_once APP_ROOT . '/includes/db_config.php';
+$pdo = require APP_ROOT . '/includes/db.php';
 require_once APP_ROOT . '/includes/StatusManager.php';
 require_once APP_ROOT . '/includes/BookingStatus.php';
 require_once APP_ROOT . '/includes/Mailer.php';
@@ -28,7 +29,7 @@ try {
     assert($sm->canRoleTargetStatus('Staff', 'APPROVED'), 'Staff can approve');
     $passed++;
     $tests[] = "PASS: StatusManager transitions and role permissions";
-} catch (Exception $e) {
+} catch (Throwable $e) {
     $failed++;
     $tests[] = "FAIL: StatusManager - " . $e->getMessage();
 }
@@ -40,7 +41,7 @@ try {
     assert(!BookingStatus::isValid('INVALID'), 'INVALID should fail');
     $passed++;
     $tests[] = "PASS: BookingStatus constants";
-} catch (Exception $e) {
+} catch (Throwable $e) {
     $failed++;
     $tests[] = "FAIL: BookingStatus - " . $e->getMessage();
 }
@@ -51,7 +52,7 @@ foreach (['bookings', 'booking_slots', 'booking_notes', 'audit_log', 'notificati
         $pdo->query("SELECT COUNT(*) FROM $t")->fetchColumn();
         $passed++;
         $tests[] = "PASS: Table exists - $t";
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
         $failed++;
         $tests[] = "FAIL: Table missing - $t";
     }
@@ -64,7 +65,7 @@ try {
     $bss = new BookingStatusService($pdo, $sm, $al);
     $passed++;
     $tests[] = "PASS: All core classes instantiate";
-} catch (Exception $e) {
+} catch (Throwable $e) {
     $failed++;
     $tests[] = "FAIL: Class instantiation - " . $e->getMessage();
 }
@@ -75,7 +76,7 @@ try {
     $ns = new NotificationService($pdo, $m, []);
     $passed++;
     $tests[] = "PASS: Mailer and NotificationService instantiate";
-} catch (Exception $e) {
+} catch (Throwable $e) {
     $failed++;
     $tests[] = "FAIL: Notification - " . $e->getMessage();
 }

@@ -40,3 +40,6 @@ jobs:
             \$res = archive_search_paginated(\$apdo, '', 1, 10, 'item', '', '', '');
             echo 'Smoke test OK: ' . \$tables . ' portal tables, archive FTS5 ready.' . PHP_EOL;
           "
+
+      - name: Booking system regression tests
+        run: php -d zend.assertions=1 -d assert.exception=1 database/regression_test.php

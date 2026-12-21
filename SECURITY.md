@@ -13,6 +13,10 @@ Athenaeum is designed for self-hosted deployment by small-to-midsize archives, h
 - **File Uploads:** Uploaded logos, hero images, and CSV imports are validated using PHP `finfo` MIME detection and size limits, stored outside executable code paths under `public/uploads/`.
 - **Internal-Use-Only Mode:** Institutions hosting Athenaeum on an intranet or pausing public intake can disable public self-registration and booking in **Site Settings → General**.
 
+## Vendored Dependencies
+
+- **Flight PHP (`flight/`):** Vendored directly in the repository so small institutions can clone and run Athenaeum without Composer or build tooling. Because it is vendored, maintainers should monitor upstream [Flight PHP releases](https://github.com/flightphp/core/releases) and sync security updates into `flight/`.
+
 ## Production Deployment Checklist
 
 1. **Always terminate TLS (HTTPS)** in front of the container via Nginx, Caddy, or Cloudflare.
