@@ -2,6 +2,10 @@
 
 **Athenaeum** is a lightweight, self-hosted web portal built for small-to-midsize museum archives, historical societies, and special collections reading rooms. It combines **researcher appointment scheduling**, **stack inventory & paging slips**, **accession tracking**, and **DACS-compliant finding aids** in a single portable PHP + SQLite application.
 
+## Why Athenaeum Exists
+
+Athenaeum started when my wife worked in a museum archive whose entire stack map lived in a 700-page Word document. Enterprise archival suites like ArchivesSpace and CollectiveAccess are far heavier than a small reading room can realistically maintain, so I built a portable, single-container tool around how a real archive desk actually operates. She moved on to a new role before we rolled it out there, so I'm releasing Athenaeum as open source in the hope that other small museums, historical societies, and archives can put it to work.
+
 ![Admin Dashboard](./docs/screenshots/05_admin_dashboard.png)
 
 ---
