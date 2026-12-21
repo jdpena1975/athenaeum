@@ -23,7 +23,60 @@ function archive_resolve_db_path(): string
         }
     }
 
-    throw new RuntimeException('Could not find archive_inventory.db. Set ARCHIVE_DB_PATH or place the DB near this app.');
+    // Auto-initialize a fresh database on first run
+    $envPath = getenv('ARCHIVE_DB_PATH') ?: '';
+    $defaultPath = $envPath !== '' ? $envPath : (dirname(__DIR__) . DIRECTORY_SEPARATOR . 'archive_inventory.db');
+    $dir = dirname($defaultPath);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    return $defaultPath;
+}
+
+function archive_bootstrap_schema(PDO $pdo): void
+{
+    $pdo->exec("CREATE TABLE IF NOT EXISTS sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_path TEXT NOT NULL,
+        sha256 TEXT NOT NULL,
+        imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        line_count INTEGER NOT NULL DEFAULT 0
+    )");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_id INTEGER NOT NULL DEFAULT 1,
+        record_type TEXT NOT NULL DEFAULT 'item',
+        reference_code TEXT NOT NULL DEFAULT '',
+        item_title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        range_code TEXT NOT NULL DEFAULT '',
+        shelf_code TEXT NOT NULL DEFAULT '',
+        container_id TEXT NOT NULL DEFAULT '',
+        collection TEXT NOT NULL DEFAULT '',
+        location_path TEXT NOT NULL DEFAULT '',
+        raw_text TEXT NOT NULL DEFAULT '',
+        source_path TEXT NOT NULL DEFAULT '',
+        start_line INTEGER NOT NULL DEFAULT 0,
+        end_line INTEGER NOT NULL DEFAULT 0,
+        sort_key TEXT NOT NULL DEFAULT '',
+        deleted_at TEXT DEFAULT NULL,
+        building_id INTEGER DEFAULT NULL,
+        room_id INTEGER DEFAULT NULL,
+        shelf_id INTEGER DEFAULT NULL,
+        container_ref_id INTEGER DEFAULT NULL,
+        restricted INTEGER NOT NULL DEFAULT 0
+    )");
+
+    $pdo->exec("CREATE VIRTUAL TABLE IF NOT EXISTS records_fts USING fts5(
+        reference_code,
+        item_title,
+        description,
+        location_path,
+        raw_text,
+        content='records',
+        content_rowid='id'
+    )");
 }
 
 function archive_open_connection(): PDO
@@ -44,6 +97,7 @@ function archive_open_connection(): PDO
     $schemaVersion = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
     if ($schemaVersion < 2) {
         if ($schemaVersion < 1) {
+            try { archive_bootstrap_schema($pdo); } catch (Throwable $e) {}
             try { archive_migrate_terminology($pdo); } catch (Throwable $e) {}
             try { archive_ensure_item_only_record_type($pdo); } catch (Throwable $e) {}
             try { archive_ensure_soft_delete_column($pdo); } catch (Throwable $e) {}
