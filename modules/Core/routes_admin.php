@@ -2072,7 +2072,95 @@ Flight::route('POST /admin/settings', function() {
     Flight::redirect('/admin/settings-general');
 });
 
-// ── Database Migration ─────────────────────────────────────────
+// ── Database Backup & Migration ────────────────────────────────
+Flight::route('POST /admin/database/backup-zip', function() {
+    Auth::requireRole(['super_admin']);
+    Auth::verifyCsrf();
+
+    $cfg = db_load_config();
+    $stamp = date('Y-m-d_His');
+    $tmpDir = sys_get_temp_dir() . '/athenaeum_bkp_' . bin2hex(random_bytes(6));
+    @mkdir($tmpDir, 0700, true);
+
+    $filesToPack = [];
+    try {
+        // 1. Safe online SQLite snapshot of main portal DB
+        if (($cfg['driver'] ?? 'sqlite') === 'sqlite') {
+            $portalSnap = $tmpDir . '/database.sqlite';
+            try {
+                Flight::db()->exec("VACUUM INTO " . Flight::db()->quote($portalSnap));
+            } catch (Throwable $e) {
+                $src = (string)($cfg['path'] ?? db_default_sqlite_path());
+                if (is_file($src)) copy($src, $portalSnap);
+            }
+            if (is_file($portalSnap)) {
+                $filesToPack['data/database.sqlite'] = $portalSnap;
+            }
+        }
+
+        // 2. Safe online SQLite snapshot of Archive Map inventory DB
+        try {
+            $apdo = archive_open_connection();
+            $archSnap = $tmpDir . '/archive_inventory.db';
+            $apdo->exec("VACUUM INTO " . $apdo->quote($archSnap));
+            if (is_file($archSnap)) {
+                $filesToPack['archive-map/archive_inventory.db'] = $archSnap;
+            }
+        } catch (Throwable $e) {}
+
+        // 3. Uploaded media files
+        $uploadsDir = PUBLIC_ROOT . '/uploads';
+        if (is_dir($uploadsDir)) {
+            foreach (scandir($uploadsDir) ?: [] as $entry) {
+                if ($entry === '.' || $entry === '..' || $entry === '.gitkeep') continue;
+                $full = $uploadsDir . '/' . $entry;
+                if (is_file($full)) {
+                    $filesToPack['public/uploads/' . $entry] = $full;
+                }
+            }
+        }
+
+        auditLog(Flight::db(), 'database_backup_downloaded', 'database', null, count($filesToPack) . ' file(s)');
+
+        if (class_exists('ZipArchive')) {
+            $zipPath = $tmpDir . "/athenaeum-backup-{$stamp}.zip";
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+                foreach ($filesToPack as $rel => $abs) {
+                    $zip->addFile($abs, $rel);
+                }
+                $zip->close();
+                header('Content-Type: application/zip');
+                header('Content-Disposition: attachment; filename="athenaeum-backup-' . $stamp . '.zip"');
+                header('Content-Length: ' . filesize($zipPath));
+                readfile($zipPath);
+                @unlink($zipPath);
+            }
+        } else {
+            // Fallback to .tar.gz via built-in PharData
+            $tarPath = $tmpDir . "/athenaeum-backup-{$stamp}.tar";
+            $phar = new PharData($tarPath);
+            foreach ($filesToPack as $rel => $abs) {
+                $phar->addFile($abs, $rel);
+            }
+            $phar->compress(Phar::GZ);
+            $gzPath = $tarPath . '.gz';
+            header('Content-Type: application/gzip');
+            header('Content-Disposition: attachment; filename="athenaeum-backup-' . $stamp . '.tar.gz"');
+            header('Content-Length: ' . filesize($gzPath));
+            readfile($gzPath);
+            @unlink($tarPath);
+            @unlink($gzPath);
+        }
+    } finally {
+        foreach (glob($tmpDir . '/*') ?: [] as $f) {
+            @unlink($f);
+        }
+        @rmdir($tmpDir);
+    }
+    exit;
+});
+
 Flight::route('GET /admin/database', function() {
     Auth::requireRole(['super_admin']);
     $cfg = db_load_config();

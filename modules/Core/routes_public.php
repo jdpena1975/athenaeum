@@ -143,6 +143,122 @@ Flight::route('/logout', function() {
     Flight::redirect('/');
 });
 
+// ── Self-Service Password Reset ──────────────────────────────────
+Flight::route('GET /forgot-password', function() {
+    Flight::renderLayout('forgot_password');
+});
+
+Flight::route('POST /forgot-password', function() {
+    $db = Flight::db();
+    $settings = Flight::getSettings();
+    $email = strtolower(trim((string)(Flight::request()->data->email ?? '')));
+    $genericMsg = 'If an active account matches that email address, a password reset link has been sent.';
+
+    if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $stmt = $db->prepare("SELECT id, first_name, email FROM profiles WHERE lower(email) = ? AND deactivated_at IS NULL");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            $rawToken = bin2hex(random_bytes(32));
+            $tokenHash = hash('sha256', $rawToken);
+            $expiresAt = date('Y-m-d H:i:s', time() + 3600);
+
+            $db->prepare("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)")
+               ->execute([$user['id'], $tokenHash, $expiresAt]);
+
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
+            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $resetUrl = "{$scheme}://{$host}/reset-password?token={$rawToken}";
+            $site = htmlspecialchars($settings['site_title'] ?? 'Athenaeum', ENT_QUOTES, 'UTF-8');
+            $first = htmlspecialchars($user['first_name'] ?: 'there', ENT_QUOTES, 'UTF-8');
+
+            $mailer = new Mailer($settings);
+            $mailer->send(
+                $user['email'],
+                "Password Reset – {$site}",
+                "<p>Hi {$first},</p>
+                 <p>A password reset was requested for your {$site} account. This link expires in 1 hour:</p>
+                 <p><a href=\"" . htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8') . "\" style=\"display:inline-block;padding:10px 18px;background:#c96442;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;\">Reset Password</a></p>
+                 <p style=\"font-size:12px;color:#666;\">If you did not request this, you can safely ignore this email.</p>"
+            );
+            auditLog($db, 'password_reset_requested', 'profile', (string)$user['id']);
+        }
+    }
+
+    Flight::renderLayout('forgot_password', ['success' => $genericMsg]);
+});
+
+Flight::route('GET /reset-password', function() {
+    $db = Flight::db();
+    $settings = Flight::getSettings();
+    $token = trim((string)(Flight::request()->query->token ?? ''));
+    $valid = false;
+    $error = '';
+
+    if ($token !== '') {
+        $stmt = $db->prepare("SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ? LIMIT 1");
+        $stmt->execute([hash('sha256', $token), date('Y-m-d H:i:s')]);
+        $valid = (bool)$stmt->fetch();
+    }
+    if (!$valid) {
+        $error = 'This password reset link is invalid or has expired. Please request a new one.';
+    }
+
+    Flight::renderLayout('reset_password', [
+        'valid' => $valid,
+        'token' => $token,
+        'error' => $error,
+        'password_policy' => getPasswordPolicy($settings),
+    ]);
+});
+
+Flight::route('POST /reset-password', function() {
+    $db = Flight::db();
+    $settings = Flight::getSettings();
+    $data = Flight::request()->data;
+    $token = trim((string)($data->token ?? ''));
+    $password = (string)($data->password ?? '');
+    $confirm = (string)($data->password_confirm ?? '');
+    $policy = getPasswordPolicy($settings);
+
+    $stmt = $db->prepare("SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ? LIMIT 1");
+    $stmt->execute([hash('sha256', $token), date('Y-m-d H:i:s')]);
+    $reset = $stmt->fetch();
+
+    if (!$reset) {
+        Flight::renderLayout('reset_password', ['valid' => false, 'error' => 'This password reset link is invalid or has expired.']);
+        return;
+    }
+
+    $policyErrors = validatePasswordAgainstPolicy($password, $policy);
+    if (!empty($policyErrors)) {
+        Flight::renderLayout('reset_password', [
+            'valid' => true,
+            'token' => $token,
+            'error' => 'Password must include ' . implode(', ', $policyErrors) . '.',
+            'password_policy' => $policy,
+        ]);
+        return;
+    }
+    if ($password !== $confirm) {
+        Flight::renderLayout('reset_password', [
+            'valid' => true,
+            'token' => $token,
+            'error' => 'Passwords do not match.',
+            'password_policy' => $policy,
+        ]);
+        return;
+    }
+
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $db->prepare("UPDATE profiles SET password_hash = ? WHERE id = ?")->execute([$hash, $reset['user_id']]);
+    $db->prepare("UPDATE password_resets SET used_at = ? WHERE id = ?")->execute([date('Y-m-d H:i:s'), $reset['id']]);
+    auditLog($db, 'password_reset_completed', 'profile', (string)$reset['user_id']);
+
+    Flight::redirect('/login?reason=reset');
+});
+
 Flight::route('GET /policies', function() {
     $settings = Flight::getSettings();
     if (($settings['internal_use_only'] ?? '0') === '1' && !Auth::isLoggedIn()) {

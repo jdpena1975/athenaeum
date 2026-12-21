@@ -4,6 +4,22 @@
     </aside>
 
     <div class="flex-1 space-y-6 min-w-0">
+        <!-- One-Click Full Backup -->
+        <div class="card bg-base-100 shadow-xl border border-base-200">
+            <div class="card-body">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="card-title text-2xl">Full Archive Backup</h2>
+                        <p class="text-sm opacity-70 mt-1">Download a consistent snapshot of the portal database, Archive Map inventory, and uploaded media.</p>
+                    </div>
+                    <form method="POST" action="/admin/database/backup-zip">
+                        <?= Auth::csrfField() ?>
+                        <button type="submit" class="btn btn-primary rounded-full px-6">Download Backup</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <div class="card bg-base-100 shadow-xl border border-base-200">
             <div class="card-body">
                 <h2 class="card-title text-2xl">Database Migration</h2>

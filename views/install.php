@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Athenaeum Installer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link href="/assets/daisyui.min.css" rel="stylesheet" type="text/css" />
+    <link href="/assets/tailwind.min.css" rel="stylesheet" type="text/css" />
 </head>
 <body class="min-h-screen bg-base-200">
 <div class="max-w-5xl mx-auto p-6 lg:p-10">

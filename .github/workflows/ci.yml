@@ -45,3 +45,40 @@ jobs:
 
       - name: Booking system regression tests
         run: php -d zend.assertions=1 -d assert.exception=1 database/regression_test.php
+
+      - name: HTTP end-to-end route & auth guard smoke tests
+        run: |
+          php -S 127.0.0.1:8099 -t public public/router.php >/tmp/athenaeum_ci.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          sleep 2
+
+          # 1. Fresh DB with no admin redirects / -> /setup (302)
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/)
+          echo "GET / (needs_setup): $CODE"
+          test "$CODE" = "302"
+
+          # 2. /setup renders 200
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/setup)
+          echo "GET /setup: $CODE"
+          test "$CODE" = "200"
+
+          # 3. /admin while logged out MUST redirect to /login (302), never 200
+          HEADERS=$(curl -s -I http://127.0.0.1:8099/admin)
+          echo "$HEADERS" | head -n 5
+          echo "$HEADERS" | grep -qi "^HTTP/.* 302"
+          echo "$HEADERS" | grep -qi "^location: /login"
+
+          # 4. /api/archive/search while logged out MUST return 401
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8099/api/archive/search?q=test")
+          echo "GET /api/archive/search (unauth): $CODE"
+          test "$CODE" = "401"
+
+          # 5. /forgot-password renders 200 and self-hosted assets serve 200
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/forgot-password)
+          echo "GET /forgot-password: $CODE"
+          test "$CODE" = "200"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/assets/tailwind.min.css)
+          echo "GET /assets/tailwind.min.css: $CODE"
+          test "$CODE" = "200"
+          echo "All HTTP integration checks passed."

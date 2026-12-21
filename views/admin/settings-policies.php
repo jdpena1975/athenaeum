@@ -1,8 +1,8 @@
 <?php
 // Archive Policies Settings Page
 ?>
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<link href="/assets/quill.snow.css" rel="stylesheet" />
+<script src="/assets/quill.js"></script>
 
 <div class="flex flex-col md:flex-row gap-6">
     <aside class="w-full md:w-64">

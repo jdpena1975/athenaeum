@@ -131,6 +131,15 @@ if (!function_exists('db_initialize_non_sqlite')) {
             attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
 
+        $pdo->exec("CREATE TABLE IF NOT EXISTS password_resets (
+            id {$autoId},
+            user_id VARCHAR(64) NOT NULL,
+            token_hash VARCHAR(64) NOT NULL,
+            expires_at TIMESTAMP NOT NULL,
+            used_at TIMESTAMP NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
         $pdo->exec("CREATE TABLE IF NOT EXISTS notification_log (
             id {$autoId},
             booking_id VARCHAR(64),

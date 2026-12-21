@@ -6,29 +6,10 @@
     <meta name="csrf-token" content="<?= htmlspecialchars(Auth::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($title ?? 'Athenaeum') ?></title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <!-- Editorial typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Literata:wght@400;500&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS (Play CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['IBM Plex Sans', 'Arial', 'sans-serif'],
-                        serif: ['Literata', 'Georgia', 'serif'],
-                        mono: ['IBM Plex Mono', 'Consolas', 'monospace'],
-                    },
-                }
-            }
-        }
-    </script>
-    <!-- DaisyUI -->
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
-    <!-- HTMX -->
-    <script src="https://unpkg.com/htmx.org@1.9.11"></script>
+    <!-- Self-hosted DaisyUI, compiled Tailwind CSS, and HTMX (zero external CDN required) -->
+    <link href="/assets/daisyui.min.css" rel="stylesheet" type="text/css" />
+    <link href="/assets/tailwind.min.css" rel="stylesheet" type="text/css" />
+    <script src="/assets/htmx.min.js"></script>
     <script>
         document.addEventListener('htmx:configRequest', function (event) {
             var meta = document.querySelector('meta[name="csrf-token"]');
