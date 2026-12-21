@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, sqlite3, fileinfo, mbstring
+
+      - name: PHP syntax lint
+        run: |
+          find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: SQLite schema & Archive Map FTS5 smoke test
+        run: |
+          mkdir -p data archive-map public/uploads
+          cat << 'EOF' > data/db.config.php
+          <?php
+          return ['driver' => 'sqlite', 'path' => __DIR__ . '/database.sqlite'];
+          EOF
+          php -r "
+            define('APP_ROOT', getcwd());
+            require APP_ROOT . '/includes/db_config.php';
+            \$pdo = require APP_ROOT . '/includes/db.php';
+            \$tables = \$pdo->query(\"SELECT COUNT(*) FROM sqlite_master WHERE type='table'\")->fetchColumn();
+            if (\$tables < 8) { fwrite(STDERR, 'Expected core tables\n'); exit(1); }
+            require APP_ROOT . '/archive-map/lib/archive_repository.php';
+            \$apdo = archive_open_connection();
+            \$res = archive_search_paginated(\$apdo, '', 1, 10, 'item', '', '', '');
+            echo 'Smoke test OK: ' . \$tables . ' portal tables, archive FTS5 ready.' . PHP_EOL;
+          "

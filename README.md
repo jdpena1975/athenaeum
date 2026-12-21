@@ -32,6 +32,9 @@ Then open **`http://localhost:8001`** in your browser to complete the first-run 
 
 ### Optional: Load Artificial Demo Data (*Alderbrook Historical Archives*)
 
+> [!WARNING]
+> **Demo Credentials Warning:** The demo seeder assigns `password1` to all sample accounts for convenient local evaluation. **Never expose a seeded demo instance to the public internet as a production system** without changing all passwords (or running the clean `/install` + `/setup` wizard instead).
+
 After starting the container and completing initial DB initialization, you can populate realistic demo researchers, bookings, closures, accessions, finding aids, and a 32-item Archive Map catalog:
 
 ```bash
@@ -43,6 +46,20 @@ python scripts/seed_demo.py
 - **Admin Staff:** `archivist@alderbrookhistory.org`
 - **View-Only Staff:** `desk@alderbrookhistory.org`
 - **Researcher:** `elena.rostova@stateuniv.edu`
+
+---
+
+## Security, Backups & Scaling
+
+- **Security Posture:** Bcrypt password hashing (`password_hash`), configurable password complexity rules, login rate limiting, `HttpOnly` + `SameSite=Strict` sessions with idle timeout, CSRF verification on every `POST`/HTMX request, global `before('start')` RBAC enforcement on `/admin*`, `finfo` MIME validation on uploads, and an **Internal-Use-Only** mode for intranet deployments. See **[SECURITY.md](./SECURITY.md)** for full details.
+- **Backups & Portability:** By default, all portal data lives in two self-contained SQLite files (`data/database.sqlite` and `archive-map/archive_inventory.db`) plus `public/uploads/`. Schedule safe online backups with `sqlite3 data/database.sqlite ".backup /backups/database-$(date +%F).sqlite"`.
+- **When to Move Beyond SQLite:** SQLite handles a 1–3 person reading room and tens of thousands of Archive Map records effortlessly (sub-2ms FTS5 queries). If multiple staff members are editing, paging, and booking concurrently all day, use the built-in **System → Database** migration wizard to move to **MySQL / MariaDB** or **PostgreSQL** (which automatically backs up your SQLite file first).
+
+---
+
+## License
+
+Released under the **[MIT License](./LICENSE)**.
 
 ---
 

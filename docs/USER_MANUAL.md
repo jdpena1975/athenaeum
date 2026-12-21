@@ -154,6 +154,8 @@ Configure PHP `mail()` or SMTP delivery, toggle individual booking notification 
 
 ## 7. Demo Credentials
 
+> **Warning:** The demo seeder uses `password1` for evaluation convenience. Never expose a seeded demo instance as a production archive without resetting all credentials or starting fresh via `/install` and `/setup`.
+
 ### Demo Accounts (*Alderbrook Historical Archives*)
 | Role | Email | Password |
 | :--- | :--- | :--- |
