@@ -26,6 +26,16 @@ See the full illustrated guide in **[docs/USER_MANUAL.md](./docs/USER_MANUAL.md)
 
 ---
 
+## Deployment Options
+
+| Option | Best For | Guide / Command |
+| :--- | :--- | :--- |
+| **Docker** *(recommended)* | VPS, campus servers, NAS, zero PHP setup | `docker compose up -d --build` |
+| **Standard Linux** | Ubuntu/Debian VMs, Apache/Nginx, shared hosting | **[docs/INSTALL_LINUX.md](./docs/INSTALL_LINUX.md)** or `sudo bash scripts/install-ubuntu.sh` |
+| **Portable Local (Windows / macOS)** | Quick offline evaluation or single-desk archive | Windows: `start-server.bat` · macOS/Linux: `./start-athenaeum.sh` *(auto-uses [FrankenPHP](https://frankenphp.dev/) if installed)* |
+
+---
+
 ## Quick Start (Docker)
 
 ```bash
