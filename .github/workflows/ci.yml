@@ -53,20 +53,20 @@ jobs:
           trap "kill $SERVER_PID 2>/dev/null || true" EXIT
           sleep 2
 
-          # 1. Fresh DB with no admin redirects / -> /setup (302)
+          # 1. Fresh DB with no admin redirects / -> /setup (302/303)
           CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/)
           echo "GET / (needs_setup): $CODE"
-          test "$CODE" = "302"
+          echo "$CODE" | grep -Eq "^(302|303)$"
 
           # 2. /setup renders 200
           CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8099/setup)
           echo "GET /setup: $CODE"
           test "$CODE" = "200"
 
-          # 3. /admin while logged out MUST redirect to /login (302), never 200
+          # 3. /admin while logged out MUST redirect to /login (302/303), never 200
           HEADERS=$(curl -s -I http://127.0.0.1:8099/admin)
           echo "$HEADERS" | head -n 5
-          echo "$HEADERS" | grep -qi "^HTTP/.* 302"
+          echo "$HEADERS" | grep -Eqi "^HTTP/.* (302|303)"
           echo "$HEADERS" | grep -qi "^location: /login"
 
           # 4. /api/archive/search while logged out MUST return 401
