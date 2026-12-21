@@ -1,6 +1,6 @@
 # Athenaeum — Archive Research & Collection Portal
 
-**Live Demo:** **[https://athenaeum.redportstudio.com](https://athenaeum.redportstudio.com)** (*Alderbrook Historical Archives* — demo accounts below)
+**Website & Demo:** **[https://athenaeum.redportstudio.com](https://athenaeum.redportstudio.com)**
 
 **Athenaeum** is a lightweight, self-hosted web portal built for small-to-midsize museum archives, historical societies, and special collections reading rooms. It combines **researcher appointment scheduling**, **stack inventory & paging slips**, **accession tracking**, and **DACS-compliant finding aids** in a single portable PHP + SQLite application.
 
